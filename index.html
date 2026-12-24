@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Monitoring & SPK Stok Garam - Desa Lembung, Pademawu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+    .tab-active { border-bottom: 3px solid #0284c7; color: #0284c7; font-weight: 700; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-sky-800 via-sky-700 to-cyan-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block bg-sky-900/50 text-sky-100 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+            Analisis dan Perancangan Teknologi Informasi • UIM Pamekasan
+          </span>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
+            SI-GARAM Lembung: Simulasi Stok &amp; SPK (Metode SAW)
+          </h1>
+          <p class="text-sky-100 text-sm mt-1">
+            Studi Kasus: Pengelolaan Persediaan Stok Garam Petambak Lokal — Desa Lembung, Kec. Pademawu, Pamekasan
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-xs text-sky-50 border border-white/20">
+          <p class="font-semibold text-white mb-1">Kelompok Garam (Teknik Informatika):</p>
+          <p>Taufiq • Musfiroh • Serly Dwi Rahayu • Luna Oktavia S. • Devinta Yuli N.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 flex space-x-6 overflow-x-auto">
+      <button onclick="switchTab('observasi')" id="btn-observasi" class="py-4 text-sm whitespace-nowrap tab-active">
+        1. Profil &amp; Temuan Observasi
+      </button>
+      <button onclick="switchTab('simulasi')" id="btn-simulasi" class="py-4 text-sm whitespace-nowrap text-slate-500 hover:text-sky-700">
+        2. Simulasi System Dynamics (SFD)
+      </button>
+      <button onclick="switchTab('spk')" id="btn-spk" class="py-4 text-sm whitespace-nowrap text-slate-500 hover:text-sky-700">
+        3. SPK Pengelolaan Stok (SAW)
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+    <!-- TAB 1: OBSERVASI -->
+    <section id="tab-observasi" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Lokasi Observasi</p>
+          <p class="text-lg font-bold text-slate-800 mt-1">Desa Lembung</p>
+          <p class="text-xs text-slate-500 mt-1">Kec. Pademawu, Kab. Pamekasan</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Siklus Panen</p>
+          <p class="text-lg font-bold text-sky-700 mt-1">12 – 18 Hari</p>
+          <p class="text-xs text-slate-500 mt-1">Kristalisasi air laut (musim kemarau)</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Kapasitas / Panen</p>
+          <p class="text-lg font-bold text-emerald-600 mt-1">± 100 Ton</p>
+          <p class="text-xs text-slate-500 mt-1">Garam krosok (dijual ke pengepul)</p>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-400 uppercase">Skenario Base Case</p>
+          <p class="text-lg font-bold text-amber-600 mt-1">20.000 vs 18.000</p>
+          <p class="text-xs text-slate-500 mt-1">Inflow vs Outflow (Kg/Bulan)</p>
+        </div>
+      </div>
+
+      <!-- Alur Supply Chain -->
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">Alur Rantai Pasok (Supply Chain) Garam Eksisting</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
+            <span class="text-xs font-bold text-emerald-700">1. Petambak Garam</span>
+            <p class="text-xs text-slate-600 mt-1">Menguapkan air laut, memanen garam krosok (±100 ton/panen).</p>
+          </div>
+          <div class="p-4 rounded-lg bg-sky-50 border border-sky-200">
+            <span class="text-xs font-bold text-sky-700">2. Pengepul</span>
+            <p class="text-xs text-slate-600 mt-1">Mengumpulkan garam dari petambak &amp; mengurus timbangan/transportasi.</p>
+          </div>
+          <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
+            <span class="text-xs font-bold text-emerald-700">3. Gudang / Stok</span>
+            <p class="text-xs text-slate-600 mt-1">Menyimpan persediaan di gudang dekat tambak sebelum dijual.</p>
+          </div>
+          <div class="p-4 rounded-lg bg-sky-50 border border-sky-200">
+            <span class="text-xs font-bold text-sky-700">4. Pabrik Pengolahan</span>
+            <p class="text-xs text-slate-600 mt-1">Pencucian, pencacahan, penambahan yodium (KIO3), dan pengemasan.</p>
+          </div>
+          <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
+            <span class="text-xs font-bold text-emerald-700">5. Distributor / Pasar</span>
+            <p class="text-xs text-slate-600 mt-1">Menyalurkan garam kemasan ke pedagang pasar, retail, dan agen.</p>
+          </div>
+          <div class="p-4 rounded-lg bg-sky-50 border border-sky-200">
+            <span class="text-xs font-bold text-sky-700">6. Konsumen</span>
+            <p class="text-xs text-slate-600 mt-1">Membeli garam untuk kebutuhan konsumsi rumah tangga maupun industri.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Permasalahan & Variabel System Dynamics -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Temuan Masalah Utama Lapangan</h3>
+          <ul class="space-y-3 text-sm text-slate-600">
+            <li class="flex items-start gap-2">
+              <span class="text-rose-500 font-bold">•</span>
+              <span><strong>Ketergantungan Cuaca Ekstrem:</strong> Kristalisasi bergantung penuh pada terik matahari; saat musim hujan produksi berhenti dan memicu defisit stok.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-500 font-bold">•</span>
+              <span><strong>Kapasitas &amp; Kelembapan Gudang:</strong> Gudang sederhana kurang terproteksi kelembapan sehingga penimbunan lama saat panen raya berisiko membuat garam mencair/kotor.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-sky-500 font-bold">•</span>
+              <span><strong>Pencatatan Manual:</strong> Data panen, stok keluar-masuk, dan transaksi masih memakai buku catatan/ingatan serta koordinasi WhatsApp.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-indigo-500 font-bold">•</span>
+              <span><strong>Fluktuasi Permintaan Pasar:</strong> Saat panen raya pasokan melimpah drastis dan memicu penumpukan stok (<em>over-supply</em>).</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-800 mb-3">Struktur Variabel Pemodelan (CLD &amp; SFD)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700">
+                  <th class="p-2.5 border border-slate-200">Variabel</th>
+                  <th class="p-2.5 border border-slate-200">Tipe</th>
+                  <th class="p-2.5 border border-slate-200">Satuan</th>
+                  <th class="p-2.5 border border-slate-200">Peran</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2 font-semibold">Stok Garam</td><td class="p-2">Stock (Level)</td><td class="p-2">Kg</td><td class="p-2">Akumulasi persediaan gudang</td></tr>
+                <tr><td class="p-2 font-semibold">Laju Produksi Garam</td><td class="p-2">Inflow (Rate)</td><td class="p-2">Kg/Bulan</td><td class="p-2">Penambahan garam hasil panen</td></tr>
+                <tr><td class="p-2 font-semibold">Laju Penjualan Garam</td><td class="p-2">Outflow (Rate)</td><td class="p-2">Kg/Bulan</td><td class="p-2">Pengurangan stok terjual ke pengepul</td></tr>
+                <tr><td class="p-2 font-semibold">Faktor Cuaca</td><td class="p-2">Auxiliary</td><td class="p-2">Indeks (0-1.25)</td><td class="p-2">Pengali efektivitas kristalisasi</td></tr>
+                <tr><td class="p-2 font-semibold">Permintaan Pasar</td><td class="p-2">Auxiliary</td><td class="p-2">Kg/Bulan</td><td class="p-2">Kebutuhan pesanan pengepul</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULASI SFD -->
+    <section id="tab-simulasi" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Simulasi Dinamika Stok Garam (12 Bulan)</h2>
+            <p class="text-xs text-slate-500">Mereplikasi 3 skenario Vensim pada Bab 4 laporan observasi</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setSimScenario('base')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700">
+              Skenario 1: Base Case
+            </button>
+            <button onclick="setSimScenario('hujan')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700">
+              Skenario 2: Musim Hujan (Defisit)
+            </button>
+            <button onclick="setSimScenario('raya')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 text-white hover:bg-amber-700">
+              Skenario 3: Panen Raya (Over-Supply)
+            </button>
+          </div>
+        </div>
+
+        <!-- Kontrol Parameter -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Stok Awal Gudang (Kg)</label>
+            <input type="number" id="sim-stok-awal" value="25000" onchange="runSimulation()" class="w-full px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Produksi Dasar (Kg/Bln)</label>
+            <input type="number" id="sim-produksi" value="20000" onchange="runSimulation()" class="w-full px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Faktor Cuaca (0.4 = Hujan, 1.0 = Normal)</label>
+            <input type="number" step="0.05" min="0" max="1.5" id="sim-cuaca" value="1.0" onchange="runSimulation()" class="w-full px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Permintaan Penjualan (Kg/Bln)</label>
+            <input type="number" id="sim-jual" value="18000" onchange="runSimulation()" class="w-full px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-2">
+            <canvas id="stockChart" height="140"></canvas>
+          </div>
+          <div id="sim-summary" class="bg-sky-50 border border-sky-200 rounded-xl p-5 space-y-3 text-sm">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SPK METODE SAW -->
+    <section id="tab-spk" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Sistem Pendukung Keputusan (SPK) — Metode SAW</h2>
+            <p class="text-xs text-slate-500">
+              Menentukan kebijakan pengelolaan stok garam berdasarkan kondisi cuaca, stok, permintaan pasar, dan risiko kelembapan gudang.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="applyPresetSPK('normal')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+              Preset: Kondisi Normal
+            </button>
+            <button onclick="applyPresetSPK('hujan')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700">
+              Preset: Musim Hujan
+            </button>
+            <button onclick="applyPresetSPK('raya')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-700">
+              Preset: Panen Raya
+            </button>
+          </div>
+        </div>
+
+        <!-- Bobot Kriteria -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <p class="text-xs font-bold text-emerald-800">C1: Dukungan Cuaca (Benefit)</p>
+            <p class="text-lg font-bold text-emerald-700">Bobot: 0.30</p>
+            <p class="text-[11px] text-slate-600">1 = Hujan terus, 5 = Terik optimal</p>
+          </div>
+          <div class="p-3 rounded-lg bg-sky-50 border border-sky-200">
+            <p class="text-xs font-bold text-sky-800">C2: Volume Stok Gudang (Benefit)</p>
+            <p class="text-lg font-bold text-sky-700">Bobot: 0.25</p>
+            <p class="text-[11px] text-slate-600">1 = Sangat menipis, 5 = Melimpah</p>
+          </div>
+          <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
+            <p class="text-xs font-bold text-indigo-800">C3: Permintaan Pasar (Benefit)</p>
+            <p class="text-lg font-bold text-indigo-700">Bobot: 0.25</p>
+            <p class="text-[11px] text-slate-600">1 = Lesu, 5 = Sangat tinggi</p>
+          </div>
+          <div class="p-3 rounded-lg bg-rose-50 border border-rose-200">
+            <p class="text-xs font-bold text-rose-800">C4: Risiko Lembap Gudang (Cost)</p>
+            <p class="text-lg font-bold text-rose-700">Bobot: 0.20</p>
+            <p class="text-[11px] text-slate-600">1 = Aman/kering, 5 = Sangat lembap</p>
+          </div>
+        </div>
+
+        <!-- Input Matriks Keputusan -->
+        <h3 class="text-sm font-bold text-slate-700 mb-2">1. Input Nilai Alternatif Keputusan (Skala 1 – 5)</h3>
+        <div class="overflow-x-auto mb-6">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-3 border border-slate-700">Kode</th>
+                <th class="p-3 border border-slate-700">Alternatif Kebijakan Stok</th>
+                <th class="p-3 border border-slate-700 text-center">C1: Cuaca (0.30)</th>
+                <th class="p-3 border border-slate-700 text-center">C2: Stok (0.25)</th>
+                <th class="p-3 border border-slate-700 text-center">C3: Permintaan (0.25)</th>
+                <th class="p-3 border border-slate-700 text-center">C4: Risiko Lembap (0.20)</th>
+              </tr>
+            </thead>
+            <tbody id="saw-input-body" class="divide-y divide-slate-200 bg-white">
+              <!-- Diisi JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <button onclick="calculateSAW()" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-lg shadow-sm mb-6">
+          Hitung Perangkingan SAW
+        </button>
+
+        <!-- Hasil Normalisasi & Ranking -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-sm font-bold text-slate-700 mb-2">2. Matriks Normalisasi (R)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700">
+                    <th class="p-2.5 border border-slate-200">Alternatif</th>
+                    <th class="p-2.5 border border-slate-200 text-center">R1</th>
+                    <th class="p-2.5 border border-slate-200 text-center">R2</th>
+                    <th class="p-2.5 border border-slate-200 text-center">R3</th>
+                    <th class="p-2.5 border border-slate-200 text-center">R4</th>
+                  </tr>
+                </thead>
+                <tbody id="saw-norm-body" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-700 mb-2">3. Hasil Akhir &amp; Rekomendasi (V)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-sky-700 text-white">
+                    <th class="p-2.5 border border-sky-600">Peringkat</th>
+                    <th class="p-2.5 border border-sky-600">Alternatif Kebijakan</th>
+                    <th class="p-2.5 border border-sky-600 text-center">Skor Akhir (V)</th>
+                  </tr>
+                </thead>
+                <tbody id="saw-rank-body" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+            <div id="saw-winner-box" class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 text-center">
+    Proyek Sistem Informasi &amp; SPK Stok Garam • Kelompok Garam • Teknik Informatika Universitas Islam Madura (2026)
+  </footer>
+
+  <script>
+    // Navigasi Tab
+    function switchTab(tabId) {
+      ['observasi', 'simulasi', 'spk'].forEach(id => {
+        document.getElementById('tab-' + id).classList.add('hidden');
+        document.getElementById('btn-' + id).classList.remove('tab-active');
+        document.getElementById('btn-' + id).classList.add('text-slate-500');
+      });
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.getElementById('btn-' + tabId).classList.add('tab-active');
+      document.getElementById('btn-' + tabId).classList.remove('text-slate-500');
+      if (tabId === 'simulasi') runSimulation();
+    }
+
+    // Simulasi System Dynamics
+    let stockChartInstance = null;
+
+    function setSimScenario(type) {
+      if (type === 'base') {
+        document.getElementById('sim-stok-awal').value = 25000;
+        document.getElementById('sim-produksi').value = 20000;
+        document.getElementById('sim-cuaca').value = 1.0;
+        document.getElementById('sim-jual').value = 18000;
+      } else if (type === 'hujan') {
+        document.getElementById('sim-stok-awal').value = 40000;
+        document.getElementById('sim-produksi').value = 20000;
+        document.getElementById('sim-cuaca').value = 0.4;
+        document.getElementById('sim-jual').value = 18000;
+      } else if (type === 'raya') {
+        document.getElementById('sim-stok-awal').value = 25000;
+        document.getElementById('sim-produksi').value = 25000;
+        document.getElementById('sim-cuaca').value = 1.0;
+        document.getElementById('sim-jual').value = 10000;
+      }
+      runSimulation();
+    }
+
+    function runSimulation() {
+      const stokAwal = parseFloat(document.getElementById('sim-stok-awal').value) || 0;
+      const prodDasar = parseFloat(document.getElementById('sim-produksi').value) || 0;
+      const cuaca = parseFloat(document.getElementById('sim-cuaca').value) || 0;
+      const permintaan = parseFloat(document.getElementById('sim-jual').value) || 0;
+
+      const lajuProduksi = prodDasar * cuaca;
+      const labels = [];
+      const dataStok = [];
+      let stok = stokAwal;
+
+      for (let bulan = 0; bulan <= 12; bulan++) {
+        labels.push('Bulan ' + bulan);
+        dataStok.push(Math.round(stok));
+        const penjualanAktual = Math.min(stok + lajuProduksi, permintaan);
+        stok = Math.max(0, stok + lajuProduksi - penjualanAktual);
+      }
+
+      const ctx = document.getElementById('stockChart').getContext('2d');
+      if (stockChartInstance) stockChartInstance.destroy();
+      stockChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Akumulasi Stok Garam (Kg)',
+            data: dataStok,
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.12)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const stokAkhir = dataStok[12];
+      let status = 'Stabil / Terkendali (Base Case)';
+      let saran = 'Pertahankan ritme penjualan ke pengepul dan pencatatan stok berkala.';
+      if (stokAkhir === 0) {
+        status = 'Defisit / Stok Habis';
+        saran = 'Batasi penjualan skala besar dan prioritaskan pemenuhan kontrak pengepul tetap.';
+      } else if (stokAkhir > 120000) {
+        status = 'Over-Supply / Penumpukan Tinggi';
+        saran = 'Segera perluas distribusi ke pengepul/industri dan periksa kelembapan gudang.';
+      }
+
+      document.getElementById('sim-summary').innerHTML = `
+        <p class="font-bold text-sky-900">Ringkasan Hasil Simulasi</p>
+        <p><strong>Laju Produksi Efektif:</strong> ${lajuProduksi.toLocaleString('id-ID')} Kg/Bulan</p>
+        <p><strong>Permintaan Pasar:</strong> ${permintaan.toLocaleString('id-ID')} Kg/Bulan</p>
+        <p><strong>Proyeksi Stok Bulan ke-12:</strong> ${stokAkhir.toLocaleString('id-ID')} Kg</p>
+        <p><strong>Status Sistem:</strong> <span class="font-semibold text-sky-800">${status}</span></p>
+        <p class="text-xs text-slate-600 pt-2 border-t border-sky-200"><strong>Rekomendasi:</strong> ${saran}</p>
+      `;
+    }
+
+    // Data & Perhitungan SPK SAW
+    const weights = [0.30, 0.25, 0.25, 0.20];
+    const types = ['benefit', 'benefit', 'benefit', 'cost'];
+
+    let alternatives = [
+      { kode: 'A1', nama: 'Jual Langsung Seluruh Panen ke Pengepul', values: [4, 4, 5, 2] },
+      { kode: 'A2', nama: 'Simpan di Gudang Tunggu Harga Naik', values: [4, 3, 2, 4] },
+      { kode: 'A3', nama: 'Jual Bertahap (60% Jual, 40% Cadangan Gudang)', values: [5, 4, 4, 2] },
+      { kode: 'A4', nama: 'Diversifikasi Penjualan ke Industri / Pasar Luar', values: [3, 5, 4, 3] }
+    ];
+
+    function renderSAWInputs() {
+      const tbody = document.getElementById('saw-input-body');
+      tbody.innerHTML = alternatives.map((alt, idx) => `
+        <tr>
+          <td class="p-2.5 font-bold text-slate-700">${alt.kode}</td>
+          <td class="p-2.5 font-medium text-slate-800">${alt.nama}</td>
+          ${alt.values.map((val, cIdx) => `
+            <td class="p-2 text-center">
+              <input type="number" min="1" max="5" value="${val}"
+                onchange="updateSAWVal(${idx}, ${cIdx}, this.value)"
+                class="w-16 text-center border border-slate-300 rounded py-1 font-semibold" />
+            </td>
+          `).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function updateSAWVal(altIdx, critIdx, val) {
+      let num = parseFloat(val);
+      if (isNaN(num) || num < 1) num = 1;
+      if (num > 5) num = 5;
+      alternatives[altIdx].values[critIdx] = num;
+      calculateSAW();
+    }
+
+    function applyPresetSPK(preset) {
+      if (preset === 'normal') {
+        alternatives[0].values = [4, 4, 4, 2];
+        alternatives[1].values = [4, 3, 2, 4];
+        alternatives[2].values = [5, 4, 4, 2];
+        alternatives[3].values = [3, 4, 4, 3];
+      } else if (preset === 'hujan') {
+        alternatives[0].values = [2, 2, 5, 4];
+        alternatives[1].values = [2, 2, 3, 5];
+        alternatives[2].values = [2, 3, 4, 2];
+        alternatives[3].values = [2, 2, 3, 4];
+      } else if (preset === 'raya') {
+        alternatives[0].values = [5, 5, 3, 3];
+        alternatives[1].values = [5, 5, 2, 5];
+        alternatives[2].values = [5, 4, 3, 3];
+        alternatives[3].values = [5, 5, 5, 2];
+      }
+      renderSAWInputs();
+      calculateSAW();
+    }
+
+    function calculateSAW() {
+      const maxVals = [0, 1, 2, 3].map(c => Math.max(...alternatives.map(a => a.values[c])));
+      const minVals = [0, 1, 2, 3].map(c => Math.min(...alternatives.map(a => a.values[c])));
+
+      const normalized = alternatives.map(alt => {
+        const r = alt.values.map((val, c) => {
+          return types[c] === 'benefit' ? val / maxVals[c] : minVals[c] / val;
+        });
+        const score = r.reduce((acc, rVal, c) => acc + rVal * weights[c], 0);
+        return { ...alt, r, score };
+      });
+
+      document.getElementById('saw-norm-body').innerHTML = normalized.map(item => `
+        <tr>
+          <td class="p-2.5 font-semibold">${item.kode}</td>
+          ${item.r.map(val => `<td class="p-2.5 text-center">${val.toFixed(3)}</td>`).join('')}
+        </tr>
+      `).join('');
+
+      const ranked = [...normalized].sort((a, b) => b.score - a.score);
+      document.getElementById('saw-rank-body').innerHTML = ranked.map((item, idx) => `
+        <tr class="${idx === 0 ? 'bg-emerald-50 font-bold text-emerald-900' : ''}">
+          <td class="p-2.5 text-center">#${idx + 1}</td>
+          <td class="p-2.5">${item.kode} - ${item.nama}</td>
+          <td class="p-2.5 text-center">${item.score.toFixed(4)}</td>
+        </tr>
+      `).join('');
+
+      const best = ranked[0];
+      document.getElementById('saw-winner-box').innerHTML = `
+        <p class="font-bold">Rekomendasi Keputusan Terbaik (Peringkat #1):</p>
+        <p class="mt-1">${best.kode} — <strong>${best.nama}</strong> dengan nilai preferensi <strong>V = ${best.score.toFixed(4)}</strong>.</p>
+      `;
+    }
+
+    // Inisialisasi awal
+    renderSAWInputs();
+    calculateSAW();
+  </script>
+</body>
+</html>
